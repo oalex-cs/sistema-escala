@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login | Sistema de Escala</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell shell-login">
+      <aside class="rail" aria-label="Etapa atual">
+        <span>03</span>
+        <span>Login</span>
+      </aside>
+
+      <section class="panel login-panel">
+        <p class="eyebrow">Sistema de Escala</p>
+        <h1>Acesso administrativo.</h1>
+        <p class="summary">
+          Entre com a senha administrativa configurada no ambiente.
+        </p>
+
+        <form class="form-panel" method="post" action="{{ url_for('admin.login_submit') }}">
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+          <label class="field">
+            <span>Senha</span>
+            <input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              autofocus
+              required
+            >
+          </label>
+
+          {% if error %}
+            <p class="form-error" role="alert">{{ error }}</p>
+          {% endif %}
+
+          <button class="button" type="submit">Entrar</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

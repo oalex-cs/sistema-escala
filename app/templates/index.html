@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema de Escala</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="rail" aria-label="Etapa atual">
+        <span>01</span>
+        <span>Base</span>
+      </aside>
+
+      <section class="panel">
+        <p class="eyebrow">Sistema de Escala</p>
+        <h1>Base tecnica pronta para conectar o Supabase.</h1>
+        <p class="summary">
+          Use <a href="/api/health">/api/health</a> para validar ambiente,
+          credenciais do Supabase e acesso as tabelas principais.
+        </p>
+
+        <ul class="checks" aria-label="Fundacao do projeto">
+          <li>
+            <span>App</span>
+            <strong>Flask</strong>
+          </li>
+          <li>
+            <span>Banco</span>
+            <strong>Supabase</strong>
+          </li>
+          <li>
+            <span>Deploy</span>
+            <strong>Vercel</strong>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

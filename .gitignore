@@ -1,0 +1,10 @@
+.env
+.venv/
+.local_data*/
+.responsive-audit/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vercel/

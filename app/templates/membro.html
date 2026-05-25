@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Disponibilidade | Sistema de Escala</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell shell-public">
+      <aside class="rail" aria-label="Formulario publico">
+        <span>06</span>
+        <span>Membro</span>
+      </aside>
+
+      <section class="panel login-panel">
+        <p class="eyebrow">Sistema de Escala</p>
+        <h1>Disponibilidade mensal.</h1>
+        <p class="summary" data-public-summary>
+          Carregando campanha ativa.
+        </p>
+
+        <form class="form-panel public-form" data-public-form hidden>
+          <label class="field">
+            <span>Nome completo</span>
+            <input name="nome" type="text" autocomplete="name" required>
+          </label>
+
+          <label class="field">
+            <span>WhatsApp com DDD</span>
+            <input
+              name="whatsapp"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="(11) 91234-5678"
+              required
+            >
+          </label>
+
+          <fieldset class="date-group">
+            <legend>Sabados disponiveis</legend>
+            <div class="date-options" data-public-dates></div>
+          </fieldset>
+
+          <p class="notice" data-public-notice role="status"></p>
+          <button class="button" type="submit">Enviar</button>
+        </form>
+      </section>
+    </main>
+    <script src="{{ url_for('static', filename='public.js') }}" defer></script>
+  </body>
+</html>

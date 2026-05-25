@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Admin | Sistema de Escala</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell shell-admin">
+      <aside class="rail" aria-label="Etapa atual">
+        <span>06</span>
+        <span>Admin</span>
+      </aside>
+
+      <section class="panel">
+        <div class="topline">
+          <div>
+            <p class="eyebrow">Area administrativa</p>
+            <h1>Escalas por campanha.</h1>
+          </div>
+          <div class="top-actions">
+            <a class="button button-secondary" href="{{ url_for('public.member_form_page') }}">Formulario publico</a>
+            <form method="post" action="{{ url_for('admin.logout_submit') }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-secondary" type="submit">Sair</button>
+            </form>
+          </div>
+        </div>
+
+        <p class="summary">
+          Cadastre membros, abra campanhas mensais e mantenha apenas uma campanha ativa.
+        </p>
+
+        <div class="admin-stack">
+          <div class="admin-grid">
+            <section class="admin-section" aria-labelledby="nova-campanha">
+              <h2 id="nova-campanha">Nova campanha</h2>
+              <form class="member-form" data-campaign-form>
+                <label class="field">
+                  <span>Mes</span>
+                  <input name="mes" type="month" required>
+                </label>
+
+                <label class="check-field">
+                  <input name="ativa" type="checkbox" checked>
+                  <span>Ativar ao criar</span>
+                </label>
+
+                <button class="button" type="submit">Criar campanha</button>
+              </form>
+            </section>
+
+            <section class="admin-section members-section" aria-labelledby="campanhas">
+              <div class="section-heading">
+                <h2 id="campanhas">Campanhas</h2>
+                <span><strong data-campaigns-count>0</strong> cadastradas</span>
+              </div>
+
+              <p class="notice" data-campaign-notice role="status">Carregando campanhas.</p>
+              <p class="empty-state" data-campaign-empty hidden>Nenhuma campanha cadastrada.</p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mes</th>
+                      <th>Sabados</th>
+                      <th>Status</th>
+                      <th>Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody data-campaigns-body></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <section class="admin-section availability-section" aria-labelledby="disponibilidades">
+            <div class="section-heading">
+              <div>
+                <h2 id="disponibilidades">Disponibilidades</h2>
+                <p class="section-subtitle" data-availability-campaign>
+                  Selecione uma campanha para ver as respostas.
+                </p>
+              </div>
+              <button
+                class="button button-secondary"
+                type="button"
+                data-clear-availabilities
+                disabled
+              >
+                Zerar respostas
+              </button>
+            </div>
+
+            <p class="notice" data-availability-notice role="status">Aguardando campanha.</p>
+
+            <div class="summary-strip" aria-label="Resumo de disponibilidades">
+              <div>
+                <span>Membros que responderam</span>
+                <strong data-availability-members-count>0</strong>
+              </div>
+              <div>
+                <span>Datas marcadas</span>
+                <strong data-availability-dates-count>0</strong>
+              </div>
+            </div>
+
+            <div class="availability-grid">
+              <section aria-labelledby="por-sabado">
+                <h3 id="por-sabado">Por sabado</h3>
+                <div class="availability-list" data-availability-by-date></div>
+              </section>
+
+              <section aria-labelledby="por-membro">
+                <h3 id="por-membro">Por membro</h3>
+                <div class="availability-list" data-availability-by-member></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="admin-section scale-section" aria-labelledby="escala">
+            <div class="section-heading">
+              <div>
+                <h2 id="escala">Escala</h2>
+                <p class="section-subtitle" data-scale-campaign>
+                  Selecione uma campanha para ver ou gerar a escala.
+                </p>
+              </div>
+              <div class="section-actions">
+                <button
+                  class="button"
+                  type="button"
+                  data-generate-scale
+                  disabled
+                >
+                  Gerar escala
+                </button>
+                <button
+                  class="button button-secondary"
+                  type="button"
+                  data-export-scale
+                  disabled
+                >
+                  Exportar CSV
+                </button>
+                <button
+                  class="button button-secondary"
+                  type="button"
+                  data-export-scale-image
+                  disabled
+                >
+                  Exportar JPEG
+                </button>
+              </div>
+            </div>
+
+            <p class="notice" data-scale-notice role="status">Aguardando campanha.</p>
+
+            <div class="summary-strip" aria-label="Resumo da escala">
+              <div>
+                <span>Pessoas escaladas</span>
+                <strong data-scale-members-count>0</strong>
+              </div>
+              <div>
+                <span>Total de alocacoes</span>
+                <strong data-scale-assignments-count>0</strong>
+              </div>
+            </div>
+
+            <div class="scale-grid">
+              <section aria-labelledby="escala-por-sabado">
+                <h3 id="escala-por-sabado">Por sabado</h3>
+                <div class="availability-list" data-scale-by-date></div>
+              </section>
+
+              <section aria-labelledby="alertas-escala">
+                <h3 id="alertas-escala">Alertas</h3>
+                <div class="availability-list" data-scale-alerts></div>
+              </section>
+            </div>
+
+            <form class="scale-editor" data-scale-editor hidden>
+              <div class="section-heading">
+                <h3>Edicao manual</h3>
+                <button class="button button-secondary" type="submit">
+                  Salvar edicoes
+                </button>
+              </div>
+              <div class="scale-editor-list" data-scale-editor-list></div>
+            </form>
+          </section>
+
+          <div class="admin-grid">
+            <section class="admin-section" aria-labelledby="novo-membro">
+              <h2 id="novo-membro">Novo membro</h2>
+              <form class="member-form" data-member-form>
+                <label class="field">
+                  <span>Nome completo</span>
+                  <input name="nome" type="text" autocomplete="name" required>
+                </label>
+
+                <label class="field">
+                  <span>WhatsApp com DDD</span>
+                  <input
+                    name="whatsapp"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="(11) 91234-5678"
+                    required
+                  >
+                </label>
+
+                <button class="button" type="submit">Cadastrar</button>
+              </form>
+            </section>
+
+            <section class="admin-section members-section" aria-labelledby="membros">
+              <div class="section-heading">
+                <h2 id="membros">Membros</h2>
+                <span><strong data-members-count>0</strong> cadastrados</span>
+              </div>
+
+              <p class="notice" data-member-notice role="status">Carregando membros.</p>
+              <p class="empty-state" data-member-empty hidden>Nenhum membro cadastrado.</p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>WhatsApp</th>
+                      <th>Status</th>
+                      <th>Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody data-members-body></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+  </body>
+</html>
