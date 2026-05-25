@@ -11,6 +11,7 @@ from .members import MemberError, get_members_repository
 from .responses import json_error, json_success
 from .scales import (
     ScaleError,
+    align_scale_items_to_campaign,
     build_manual_scale,
     build_scale_csv,
     generate_scale,
@@ -144,6 +145,27 @@ def activate_campaign(campaign_id):
         return json_error(error.message, code=error.code, status=error.status_code)
 
 
+@admin_bp.put("/api/campanhas/<campaign_id>/sabados")
+@admin_required
+def update_campaign_saturdays(campaign_id):
+    try:
+        settings = current_settings()
+        payload = request.get_json(silent=True) or {}
+        campaign = get_campaign_repository(settings).update_saturdays(
+            campaign_id,
+            payload.get("sabados"),
+        )
+        scale_repository = get_scale_repository(settings)
+        scale = scale_repository.get(campaign_id)
+        if scale is not None:
+            items = align_scale_items_to_campaign(campaign, scale)
+            scale = scale_repository.save(campaign_id, items)
+
+        return json_success({"campanha": campaign, "escala": scale})
+    except (ScheduleError, ScaleError) as error:
+        return json_error(error.message, code=error.code, status=error.status_code)
+
+
 @admin_bp.get("/api/campanhas/<campaign_id>/disponibilidades")
 @admin_required
 def list_campaign_availabilities(campaign_id):
@@ -253,6 +275,12 @@ def current_settings():
 
 def build_availability_summary(campaign, members, rows):
     members_by_id = {member["id"]: member for member in members}
+    allowed_dates = set(campaign["sabados"])
+    filtered_rows = [
+        row
+        for row in rows
+        if row["data"] in allowed_dates
+    ]
     by_date = [
         {
             "data": saturday,
@@ -265,7 +293,7 @@ def build_availability_summary(campaign, members, rows):
     by_date_map = {item["data"]: item for item in by_date}
     by_member_map = {}
 
-    for row in rows:
+    for row in filtered_rows:
         member = members_by_id.get(row["membro_id"])
         if member is None:
             member = {
@@ -306,7 +334,7 @@ def build_availability_summary(campaign, members, rows):
 
     return {
         "total_respostas": len(by_member),
-        "total_disponibilidades": len(rows),
+        "total_disponibilidades": len(filtered_rows),
         "por_data": by_date,
         "por_membro": by_member,
     }

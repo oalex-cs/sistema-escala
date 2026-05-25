@@ -12,6 +12,7 @@ Aplicacao web para cadastrar membros, coletar disponibilidades mensais e gerar e
 - Area administrativa protegida em `/admin`.
 - Cadastro de membros com WhatsApp unico.
 - Campanhas mensais com sabados calculados automaticamente.
+- Edicao dos sabados que terao culto em cada campanha.
 - Formulario publico de disponibilidade em `/membro`.
 - Geracao e persistencia de escala por campanha.
 - Exportacao CSV e JPEG da escala salva.
@@ -81,6 +82,7 @@ A suite cobre os pontos minimos de prontidao para producao: health check, bloque
 - `GET /api/campanhas` lista campanhas.
 - `POST /api/campanhas` cria campanha pelo campo `mes`, no formato `AAAA-MM`.
 - `POST /api/campanhas/<id>/ativar` reabre uma campanha anterior.
+- `PUT /api/campanhas/<id>/sabados` salva quais sabados terao culto.
 - Apenas uma campanha fica ativa por vez.
 - Os sabados do mes sao calculados automaticamente.
 

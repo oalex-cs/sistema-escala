@@ -17,6 +17,10 @@ const campaignTableBody = document.querySelector("[data-campaigns-body]");
 const campaignEmptyState = document.querySelector("[data-campaign-empty]");
 const campaignNotice = document.querySelector("[data-campaign-notice]");
 const campaignCount = document.querySelector("[data-campaigns-count]");
+const saturdayEditor = document.querySelector("[data-saturday-editor]");
+const saturdayCampaign = document.querySelector("[data-saturday-campaign]");
+const saturdayNotice = document.querySelector("[data-saturday-notice]");
+const saturdayOptions = document.querySelector("[data-saturday-options]");
 
 const availabilityCampaign = document.querySelector("[data-availability-campaign]");
 const availabilityNotice = document.querySelector("[data-availability-notice]");
@@ -151,6 +155,7 @@ async function loadCampaigns() {
     state.campanhas = data.campanhas;
     ensureSelectedCampaign();
     renderCampaigns();
+    renderSaturdayEditor(getSelectedCampaign());
     setNotice(campaignNotice, "Lista atualizada.");
     await loadAvailabilities();
     await loadScale();
@@ -171,6 +176,10 @@ function ensureSelectedCampaign() {
 
   const activeCampaign = state.campanhas.find((campanha) => campanha.ativa);
   state.selectedCampaignId = (activeCampaign || state.campanhas[0]).id;
+}
+
+function getSelectedCampaign() {
+  return state.campanhas.find((campanha) => campanha.id === state.selectedCampaignId) || null;
 }
 
 async function loadAvailabilities() {
@@ -280,6 +289,37 @@ function renderAvailabilities(campanha, disponibilidades) {
       <ul>${dates}</ul>
     `;
     availabilityByMember.appendChild(block);
+  }
+}
+
+function renderSaturdayEditor(campanha) {
+  if (!campanha) {
+    saturdayEditor.hidden = true;
+    saturdayCampaign.textContent = "Selecione uma campanha para ajustar as datas.";
+    saturdayOptions.innerHTML = "";
+    return;
+  }
+
+  const activeDates = new Set(campanha.sabados || []);
+  const allSaturdays = campanha.todos_sabados_formatados || campanha.sabados_formatados || [];
+
+  saturdayEditor.hidden = false;
+  saturdayCampaign.textContent = `Campanha selecionada: ${campanha.nome}.`;
+  saturdayOptions.innerHTML = "";
+
+  for (const saturday of allSaturdays) {
+    const label = document.createElement("label");
+    label.className = "date-option";
+    label.innerHTML = `
+      <input
+        type="checkbox"
+        name="sabados"
+        value="${escapeHtml(saturday.data)}"
+        ${activeDates.has(saturday.data) ? "checked" : ""}
+      >
+      <span>${escapeHtml(saturday.label)}</span>
+    `;
+    saturdayOptions.appendChild(label);
   }
 }
 
@@ -482,12 +522,49 @@ campaignTableBody.addEventListener("click", async (event) => {
 
     if (event.target.matches("[data-select-campaign]")) {
       state.selectedCampaignId = campaign.id;
+      renderSaturdayEditor(campaign);
       await loadAvailabilities();
       await loadScale();
       setNotice(availabilityNotice, "Campanha selecionada.");
     }
   } catch (error) {
     setNotice(campaignNotice, error.message, "error");
+  }
+});
+
+saturdayEditor.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!state.selectedCampaignId) return;
+
+  const sabados = [...saturdayOptions.querySelectorAll("input[name='sabados']:checked")]
+    .map((input) => input.value);
+
+  try {
+    const data = await apiRequest(
+      `/api/campanhas/${state.selectedCampaignId}/sabados`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ sabados }),
+      }
+    );
+
+    state.campanhas = state.campanhas.map((campanha) => (
+      campanha.id === data.campanha.id ? data.campanha : campanha
+    ));
+    state.currentCampaign = data.campanha;
+    state.currentScale = data.escala;
+    renderCampaigns();
+    renderSaturdayEditor(data.campanha);
+    await loadAvailabilities();
+    renderScale(data.campanha, data.escala);
+    setNotice(campaignNotice, "Sabados da campanha atualizados.");
+    setNotice(saturdayNotice, "Sabados salvos.");
+    setNotice(
+      scaleNotice,
+      data.escala ? "Escala ajustada aos sabados selecionados." : "Nenhuma escala salva."
+    );
+  } catch (error) {
+    setNotice(saturdayNotice, error.message, "error");
   }
 });
 

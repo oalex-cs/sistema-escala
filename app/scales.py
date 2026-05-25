@@ -242,6 +242,39 @@ def build_manual_scale(
     )
 
 
+def align_scale_items_to_campaign(
+    campaign: dict[str, Any],
+    scale: dict[str, Any],
+) -> list[dict[str, Any]]:
+    existing_items = {
+        str(item.get("data")): item
+        for item in scale.get("itens") or []
+    }
+    items = []
+
+    for saturday in campaign["sabados"]:
+        existing = existing_items.get(saturday)
+        if existing:
+            members = list(existing.get("membros") or [])[:SLOTS_PER_SATURDAY]
+            alerts = list(existing.get("alertas") or [])
+        else:
+            members = []
+            alerts = ["Menos de 2 membros escalados para este sabado."]
+
+        items.append(
+            {
+                "data": saturday,
+                "label": format_date_br(saturday),
+                "membros": members,
+                "total": len(members),
+                "vagas": SLOTS_PER_SATURDAY,
+                "alertas": alerts,
+            }
+        )
+
+    return items
+
+
 def serialize_scale(scale: dict[str, Any] | None) -> dict[str, Any] | None:
     if scale is None:
         return None

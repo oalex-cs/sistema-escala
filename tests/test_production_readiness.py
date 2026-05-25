@@ -128,6 +128,69 @@ class ProductionReadinessTest(unittest.TestCase):
             self.assertEqual(response.status_code, 201)
             self.assertEqual(payload["data"]["membro"]["nome"], "Maria Souza")
 
+    def test_admin_can_select_campaign_saturdays_with_service(self):
+        with tempfile.TemporaryDirectory() as data_dir:
+            self.configure_env(data_dir)
+            app = create_app()
+
+            with app.test_client() as client:
+                csrf_token = self.login(client)
+                headers = {"X-CSRF-Token": csrf_token}
+
+                response = client.post(
+                    "/api/campanhas",
+                    json={"mes": "2026-05", "ativa": True},
+                    headers=headers,
+                )
+                self.assertEqual(response.status_code, 201)
+
+                response = client.post(
+                    "/api/public/disponibilidade",
+                    json={
+                        "nome": "Ana Souza",
+                        "whatsapp": "11988887777",
+                        "datas": ["2026-05-02", "2026-05-09"],
+                    },
+                )
+                self.assertEqual(response.status_code, 201)
+
+                response = client.post(
+                    "/api/campanhas/2026-05/gerar-escala",
+                    headers=headers,
+                )
+                self.assertEqual(response.status_code, 201)
+
+                response = client.put(
+                    "/api/campanhas/2026-05/sabados",
+                    json={"sabados": ["2026-05-09", "2026-05-23"]},
+                    headers=headers,
+                )
+                payload = response.get_json()
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    payload["data"]["campanha"]["sabados"],
+                    ["2026-05-09", "2026-05-23"],
+                )
+                self.assertEqual(
+                    [item["data"] for item in payload["data"]["escala"]["itens"]],
+                    ["2026-05-09", "2026-05-23"],
+                )
+
+                response = client.get("/api/campanhas/2026-05/disponibilidades")
+                disponibilidades = response.get_json()["data"]["disponibilidades"]
+                self.assertEqual(disponibilidades["total_disponibilidades"], 1)
+                self.assertEqual(
+                    disponibilidades["por_membro"][0]["datas"],
+                    [{"data": "2026-05-09", "label": "09/05/2026"}],
+                )
+
+                response = client.get("/api/public/campanha")
+                campanha_publica = response.get_json()["data"]["campanha"]
+                self.assertEqual(
+                    campanha_publica["sabados"],
+                    ["2026-05-09", "2026-05-23"],
+                )
+
     def test_login_requires_csrf_token(self):
         with tempfile.TemporaryDirectory() as data_dir:
             self.configure_env(data_dir)

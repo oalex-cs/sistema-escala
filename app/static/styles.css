@@ -34,6 +34,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   min-height: 100%;
   background: var(--surface-soft);
@@ -686,6 +690,20 @@ tbody tr:hover {
   width: 18px;
   height: 18px;
   accent-color: var(--brand);
+}
+
+.saturday-editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(197, 204, 227, 0.75);
+}
+
+.saturday-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
 }
 
 .scale-editor {

@@ -158,6 +158,10 @@ def format_date_br(value: str) -> str:
 
 def serialize_campaign(campaign: dict[str, Any]) -> dict[str, Any]:
     sabados = list(campaign.get("sabados") or [])
+    todos_sabados = calculate_saturdays(
+        int(campaign.get("ano")),
+        int(campaign.get("mes")),
+    )
     return {
         "id": campaign.get("id"),
         "ano": campaign.get("ano"),
@@ -168,10 +172,49 @@ def serialize_campaign(campaign: dict[str, Any]) -> dict[str, Any]:
             {"data": saturday, "label": format_date_br(saturday)}
             for saturday in sabados
         ],
+        "todos_sabados": todos_sabados,
+        "todos_sabados_formatados": [
+            {"data": saturday, "label": format_date_br(saturday)}
+            for saturday in todos_sabados
+        ],
         "ativa": bool(campaign.get("ativa")),
         "created_at": campaign.get("created_at"),
         "updated_at": campaign.get("updated_at"),
     }
+
+
+def build_campaign_saturdays_update(
+    campaign: dict[str, Any],
+    dates: list[str],
+) -> list[str]:
+    if not isinstance(dates, list):
+        raise ScheduleError(
+            "Sabados da campanha devem ser enviados em lista.",
+            code="invalid_campaign_saturdays",
+        )
+
+    all_saturdays = calculate_saturdays(int(campaign["ano"]), int(campaign["mes"]))
+    allowed = set(all_saturdays)
+    selected = set()
+
+    for raw_date in dates:
+        value = str(raw_date).strip()
+        if not value:
+            continue
+
+        if value not in allowed:
+            raise ScheduleError(
+                "Data informada nao pertence aos sabados desta campanha.",
+                code="invalid_campaign_saturday",
+            )
+
+        selected.add(value)
+
+    return [
+        saturday
+        for saturday in all_saturdays
+        if saturday in selected
+    ]
 
 
 def validate_availability_dates(campaign: dict[str, Any], dates: list[str]) -> list[str]:
@@ -267,6 +310,24 @@ class LocalCampaignRepository:
         if target is None:
             raise CampaignNotFoundError()
 
+        self._write(campaigns)
+        return serialize_campaign(target)
+
+    def update_saturdays(self, campaign_id: str, dates: list[str]) -> dict[str, Any]:
+        campaigns = self._read()
+        target = None
+        now = now_iso()
+
+        for campaign in campaigns:
+            if campaign["id"] == campaign_id:
+                target = campaign
+                break
+
+        if target is None:
+            raise CampaignNotFoundError()
+
+        target["sabados"] = build_campaign_saturdays_update(target, dates)
+        target["updated_at"] = now
         self._write(campaigns)
         return serialize_campaign(target)
 
@@ -434,6 +495,21 @@ class SupabaseCampaignRepository:
             "PATCH",
             params={"id": f"eq.{campaign_id}", "select": CAMPAIGN_SELECT},
             json={"ativa": True},
+            extra_headers={"Prefer": "return=representation"},
+        )
+        rows = self._json(response)
+        if not rows:
+            raise CampaignNotFoundError()
+
+        return serialize_campaign(rows[0])
+
+    def update_saturdays(self, campaign_id: str, dates: list[str]) -> dict[str, Any]:
+        campaign = self.get(campaign_id)
+        sabados = build_campaign_saturdays_update(campaign, dates)
+        response = self._request(
+            "PATCH",
+            params={"id": f"eq.{campaign_id}", "select": CAMPAIGN_SELECT},
+            json={"sabados": sabados},
             extra_headers={"Prefer": "return=representation"},
         )
         rows = self._json(response)

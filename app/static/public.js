@@ -41,8 +41,15 @@ function renderCampaign(campanha) {
   }
 
   publicSummary.textContent = `Campanha ativa: ${campanha.nome}.`;
-  publicForm.hidden = false;
   publicDates.innerHTML = "";
+
+  if (campanha.sabados_formatados.length === 0) {
+    publicSummary.textContent = `Campanha ativa: ${campanha.nome}. Nenhum sabado com culto cadastrado.`;
+    publicForm.hidden = true;
+    return;
+  }
+
+  publicForm.hidden = false;
 
   for (const item of campanha.sabados_formatados) {
     const label = document.createElement("label");
